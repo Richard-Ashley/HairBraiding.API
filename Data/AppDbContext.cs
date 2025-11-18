@@ -1,9 +1,6 @@
 ﻿using HairBraiding.API.Entities;
-using Microsoft.AspNetCore.Mvc.ViewEngines;
-using System.Collections.Generic;
-using System.Reflection.Emit;
-using Microsoft.EntityFrameworkCore;
 using HairBraiding.API.Entities.HairBraiding.API.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace HairBraiding.API.Data
 {
@@ -21,10 +18,20 @@ namespace HairBraiding.API.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
             modelBuilder.Entity<User>()
                 .HasOne(u => u.BraiderProfile)
                 .WithOne(p => p.User)
                 .HasForeignKey<BraiderProfile>(p => p.UserId);
+
+            // Normalize table & column names to lowercase
+            foreach (var entity in modelBuilder.Model.GetEntityTypes())
+            {
+                entity.SetTableName(entity.GetTableName()!.ToLower());
+
+                foreach (var prop in entity.GetProperties())
+                    prop.SetColumnName(prop.GetColumnName()!.ToLower());
+            }
         }
     }
 }
